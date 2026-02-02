@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>7А — МБОУ «БСОШ №1»</title>
+<style>
+/* --- Основные стили --- */
+body {
+  margin: 0;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: linear-gradient(135deg, #0f172a, #1e293b, #020617);
+  color: #e5e7eb;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+header {
+  background: linear-gradient(135deg, #3b82f6, #1e40af);
+  text-align: center;
+  padding: 20px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+}
+header h1 { margin:0; font-size: 32px; color: #fff; }
+header p { margin:5px 0 0; opacity:0.9; }
+.nav { margin-top:15px; display:flex; justify-content:center; gap:12px; flex-wrap:wrap; }
+.nav .btn { padding:10px 18px; border-radius:12px; background: linear-gradient(135deg,#2563eb,#3b82f6); color:white; border:none; cursor:pointer; font-weight:bold; transition:all 0.25s ease; }
+.nav .btn:hover { transform: scale(1.05); box-shadow: 0 8px 20px rgba(37,99,235,0.6); }
+main { max-width:1000px; margin:0 auto; padding:24px 16px; }
+.card { background: rgba(10,20,40,0.85); backdrop-filter: blur(6px); border-radius:20px; padding:24px; margin-bottom:24px; box-shadow:0 10px 30px rgba(0,0,0,0.4); opacity:0; transform: translateY(20px); animation:slideUp 0.6s forwards; }
+@keyframes slideUp { to { opacity:1; transform:translateY(0); } }
+.card h2 { color:#60a5fa; margin-top:0; }
+.btn-action { display:inline-block; padding:10px 16px; border-radius:12px; background:linear-gradient(135deg,#3b82f6,#2563eb); color:white; border:none; cursor:pointer; font-weight:bold; margin-top:12px; transition:all 0.25s ease; }
+.btn-action:hover { transform:scale(1.05); box-shadow:0 8px 20px rgba(37,99,235,0.6); }
+.event, .news { background: rgba(20,30,50,0.95); border-radius:16px; overflow:hidden; margin-bottom:16px; cursor:pointer; opacity:0; transform:translateY(20px); transition: all 0.4s ease; }
+.event.show, .news.show { opacity:1; transform:translateY(0); }
+.event-image, .news-image { position:relative; height:180px; border-bottom:2px solid #2563eb; }
+.event-image img, .news-image img { width:100%; height:100%; object-fit:cover; display:block; transition:transform 0.3s ease; }
+.event-image:hover img, .news-image:hover img { transform: scale(1.03); }
+.event-overlay, .news-overlay { position:absolute; inset:0; background:linear-gradient(180deg, rgba(37,99,235,0), rgba(37,99,235,0.75)); color:white; padding:12px; display:flex; flex-direction:column; justify-content:flex-end; font-weight:bold; }
+.event-body, .news-body { padding:14px; display:flex; justify-content:space-between; align-items:center; }
+.overlay { position:fixed; inset:0; background:rgba(0,0,0,0.6); display:none; align-items:center; justify-content:center; z-index:1000; }
+.overlay.show { display:flex; }
+.panel { background: #1e293b; border-radius:20px; padding:20px; width:100%; max-width:420px; position:relative; transform:translateY(30px); opacity:0; transition: all 0.35s ease; }
+.overlay.show .panel { transform:translateY(0); opacity:1; }
+.close-btn { position:absolute; top:10px; right:14px; cursor:pointer; color:#f87171; font-weight:bold; }
+.panel input, .panel textarea { width:100%; margin-bottom:10px; padding:10px; border-radius:10px; border:none; }
+#preview, #newsPreview { max-width:100%; border-radius:12px; display:none; margin-top:10px; }
+.full-card { position:fixed; top:50%; left:50%; transform:translate(-50%,-50%); background:#1e293b; padding:20px; border-radius:20px; max-width:600px; width:90%; display:none; z-index:2000; color:white; box-shadow:0 10px 40px rgba(0,0,0,0.7); }
+.full-card img { max-width:100%; border-radius:12px; margin-top:10px; }
+.full-card .close-btn { position:absolute; top:10px; right:14px; cursor:pointer; color:#f87171; font-weight:bold; }
+.delete-btn { background: linear-gradient(135deg,#ef4444,#b91c1c); border:none; padding:6px 12px; border-radius:10px; cursor:pointer; font-weight:bold; color:white; transition:all 0.25s ease; }
+.delete-btn:hover { transform:scale(1.05); box-shadow:0 6px 16px rgba(239,68,68,0.5); }
+@media(max-width:600px){.event-image,.news-image{height:140px;}.card{padding:16px;}}
+</style>
+</head>
+<body>
+<header>
+<h1>7А класс</h1>
+<p>МБОУ «БСОШ №1», г. Александровск, Пермский край</p>
+<nav class="nav">
+<button class="btn" onclick="scrollToSection('about')">О классе</button>
+<button class="btn" onclick="scrollToSection('news')">Новости класса</button>
+<button class="btn" onclick="scrollToSection('events')">Ближайшие события</button>
+</nav>
+</header>
+<main>
+<section class="card" id="about">
+<h2>О классе</h2>
+<p>Мы — 7А класс. В нашем классе <strong>33 ученика</strong>. Классный руководитель: <strong>Филинова Кристина Романовна</strong>.</p>
+</section>
+<section class="card" id="news">
+<h2>Новости класса</h2>
+<div id="classNews"></div>
+<button class="btn-action" onclick="openNewsPanel()">Добавить новость</button>
+</section>
+<section class="card" id="events">
+<h2>Ближайшие события</h2>
+<div id="eventsList"></div>
+<button class="btn-action" onclick="openEventPanel()">Создать событие</button>
+</section>
+</main>
+<!-- Панели -->
+<div class="overlay" id="eventOverlay" onclick="closeEventPanel(event)">
+<div class="panel" onclick="event.stopPropagation()">
+<div class="close-btn" onclick="closeEventPanel()">✕</div>
+<h3>Новое событие</h3>
+<input id="eventTitle" placeholder="Название" />
+<input id="eventDate" type="date" />
+<input id="eventTime" type="time" />
+<textarea id="eventDesc" placeholder="Описание"></textarea>
+<input id="eventPhoto" type="file" accept="image/*" />
+<img id="preview" />
+<button class="btn-action" onclick="addEvent()">Создать</button>
+</div>
+</div>
+
+<div class="overlay" id="newsOverlay" onclick="closeNewsPanel(event)">
+<div class="panel" onclick="event.stopPropagation()">
+<div class="close-btn" onclick="closeNewsPanel()">✕</div>
+<h3>Новая новость</h3>
+<input id="newsTitle" placeholder="Заголовок" />
+<textarea id="newsDesc" placeholder="Описание"></textarea>
+<input id="newsPhoto" type="file" accept="image/*" />
+<img id="newsPreview" />
+<button class="btn-action" onclick="addNews()">Добавить</button>
+</div>
+</div>
+
+<div class="overlay" id="delOverlay">
+<div class="panel" onclick="event.stopPropagation()">
+<div class="close-btn" onclick="closeDelPanel()">✕</div>
+<h3>Подтверждение удаления</h3>
+<p>Вы точно учитель?</p>
+<input id="delPass" type="password" placeholder="Введите пароль" />
+<button class="btn-action" id="confirmDelBtn">Подтвердить</button>
+</div>
+</div>
+
+<div class="full-card" id="fullCard">
+<div class="close-btn" onclick="closeFullCard()">✕</div>
+<h3 id="fullTitle"></h3>
+<small id="fullDateTime"></small>
+<p id="fullDesc"></p>
+<img id="fullImg" />
+</div>
+
+<script>
+const PASSWORD='102435';
+let delTarget=null;
+const eventsList=document.getElementById('eventsList');
+const classNews=document.getElementById('classNews');
+const fullCard=document.getElementById('fullCard');
+const fullTitle=document.getElementById('fullTitle');
+const fullDateTime=document.getElementById('fullDateTime');
+const fullDesc=document.getElementById('fullDesc');
+const fullImg=document.getElementById('fullImg');
+const delOverlay=document.getElementById('delOverlay');
+const delPass=document.getElementById('delPass');
+const confirmDelBtn=document.getElementById('confirmDelBtn');
+
+function scrollToSection(id){document.getElementById(id).scrollIntoView({behavior:'smooth'});}
+
+function openEventPanel(){document.getElementById('eventOverlay').classList.add('show');}
+function closeEventPanel(e){if(!e || e.target.id==='eventOverlay') document.getElementById('eventOverlay').classList.remove('show');}
+function openNewsPanel(){document.getElementById('newsOverlay').classList.add('show');}
+function closeNewsPanel(e){if(!e || e.target.id==='newsOverlay'){document.getElementById('newsOverlay').classList.remove('show'); newsTitle.value=''; newsDesc.value=''; newsPreview.src=''; newsPreview.style.display='none';}}
+
+function createCard(title,desc,img,date,time,isEvent){
+ const div=document.createElement('div');
+ div.className=isEvent?'event':'news';
+ const overlay=isEvent?`<div class="event-image">${img?`<img src='${img}'>`:''}<div class="event-overlay"><strong>${title}</strong><small>📅 ${date} ⏰ ${time}</small></div></div>`:
+`<div class="news-image">${img?`<img src='${img}'>`:''}<div class="news-overlay"><strong>${title}</strong></div></div>`;
+ div.innerHTML=`${overlay}<div class="${isEvent?'event':'news'}-body"><p>${desc}</p><button class="delete-btn">Удалить</button></div>`;
+ const delBtn=div.querySelector('.delete-btn');
+ delBtn.addEventListener('click',e=>{e.stopPropagation(); delTarget=div; delOverlay.classList.add('show');});
+ div.addEventListener('click',e=>{if(e.target.tagName!=='BUTTON') openFullCard(title,date,time,desc,img);});
+ return div;
+}
+
+// События
+const eventTitle=document.getElementById('eventTitle');
+const eventDate=document.getElementById('eventDate');
+const eventTime=document.getElementById('eventTime');
+const eventDesc=document.getElementById('eventDesc');
+const eventPhoto=document.getElementById('eventPhoto');
+const preview=document.getElementById('preview');
+eventPhoto.addEventListener('change',e=>{const file=e.target.files[0]; if(!file)return; const reader=new FileReader(); reader.onload=()=>{preview.src=reader.result; preview.style.display='block';}; reader.readAsDataURL(file);});
+function addEvent(){
+ if(!eventTitle.value||!eventDate.value||!eventTime.value){alert('Заполните все поля'); return;}
+ const now=new Date();
+ const evDate=new Date(eventDate.value+'T'+eventTime.value);
+ if(evDate<now){alert('Дата некорректна'); return;}
+ const diffMs=evDate-now; const diffDays=Math.floor(diffMs/(1000*60*60*24)); const diffHours=Math.floor((diffMs/(1000*60*60))%24); const diffMinutes=Math.floor((diffMs/(1000*60))%60);
+ const countdown=`До события: ${diffDays}д ${diffHours}ч ${diffMinutes}м`;
+ const card=createCard(eventTitle.value,eventDesc.value+'\n'+countdown,preview.src,eventDate.value,eventTime.value,true);
+ eventsList.appendChild(card);
+ setTimeout(()=>card.classList.add('show'),10);
+ closeEventPanel(); eventTitle.value=''; eventDate.value=''; eventTime.value=''; eventDesc.value=''; preview.src=''; preview.style.display='none';
+}
+
+// Новости
+const newsTitle=document.getElementById('newsTitle');
+const newsDesc=document.getElementById('newsDesc');
+const newsPhoto=document.getElementById('newsPhoto');
+const newsPreview=document.getElementById('newsPreview');
+newsPhoto.addEventListener('change',e=>{const file=e.target.files[0]; if(!file)return; const reader=new FileReader(); reader.onload=()=>{newsPreview.src=reader.result; newsPreview.style.display='block';}; reader.readAsDataURL(file);});
+function addNews(){
+ if(!newsTitle.value&&!newsDesc.value){alert('Введите заголовок или описание'); return;}
+ const card=createCard(newsTitle.value,newsDesc.value,newsPreview.src,'','','',false);
+ classNews.appendChild(card);
+ setTimeout(()=>card.classList.add('show'),10);
+ closeNewsPanel();
+}
+
+// Удаление
+confirmDelBtn.addEventListener('click',()=>{
+ if(delPass.value===PASSWORD && delTarget){delTarget.style.opacity='0'; delTarget.style.transform='translateY(-20px)'; setTimeout(()=>delTarget.remove(),300); delTarget=null; closeDelPanel();}
+ else alert('Неверный пароль');
+});
+function closeDelPanel(){delOverlay.classList.remove('show'); delPass.value='';}
+
+// Полноэкранный просмотр
+function openFullCard(title,date,time,desc,img){fullTitle.textContent=title; fullDateTime.textContent=date||time?`📅 ${date} ⏰ ${time}`:''; fullDesc.textContent=desc; fullImg.src=img||''; fullCard.style.display='block';}
+function closeFullCard(){fullCard.style.display='none';}
+</script>
+</body>
+</html>
